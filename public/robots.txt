@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /crm
+Disallow: /crm/
+Disallow: /api/
+Disallow: /checkout
+Disallow: /carrinho
+Disallow: /minha-conta
+Disallow: /meus-pedidos
+Disallow: /confirmacao-pedido/
+
+Sitemap: https://adoroaura.com.br/sitemap.xml

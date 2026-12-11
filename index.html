@@ -17,10 +17,30 @@
         m.href = '/crm-manifest.json';
         document.head.appendChild(m);
         document.title = 'Aura CRM 360°';
+        var noindex = document.createElement('meta');
+        noindex.name = 'robots';
+        noindex.content = 'noindex, nofollow';
+        document.head.appendChild(noindex);
+      } else if (window.location.pathname.startsWith('/admin')) {
+        var adminNoindex = document.createElement('meta');
+        adminNoindex.name = 'robots';
+        adminNoindex.content = 'noindex, nofollow';
+        document.head.appendChild(adminNoindex);
       }
     </script>
     <title>Aura Fitness | E-commerce de Moda Fitness Premium</title>
     <meta name="description" content="Moda fitness premium, de alta performance e elegância para o seu estilo de vida ativo. Encontre leggings, tops, conjuntos e acessórios Aura Fitness." />
+    <link rel="canonical" href="https://adoroaura.com.br/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Aura Fitness" />
+    <meta property="og:title" content="Aura Fitness | E-commerce de Moda Fitness Premium" />
+    <meta property="og:description" content="Moda fitness premium, de alta performance e elegância para o seu estilo de vida ativo. Encontre leggings, tops, conjuntos e acessórios Aura Fitness." />
+    <meta property="og:url" content="https://adoroaura.com.br/" />
+    <meta property="og:image" content="https://adoroaura.com.br/crm-icon-512.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Aura Fitness | E-commerce de Moda Fitness Premium" />
+    <meta name="twitter:description" content="Moda fitness premium, de alta performance e elegância para o seu estilo de vida ativo." />
     <!-- Google Fonts: Playfair Display + Inter + Cinzel Decorative + Bodoni Moda -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
