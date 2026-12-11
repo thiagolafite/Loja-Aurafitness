@@ -73,19 +73,35 @@ export function getCrmCloudStatus(): CrmCloudStatus {
   return cloudStatusState;
 }
 
+async function getCrmAuthHeaders(): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (data?.session?.access_token) {
+      headers['Authorization'] = `Bearer ${data.session.access_token}`;
+    }
+  } catch {
+    // ignore
+  }
+  return headers;
+}
+
 function postCrmSync(action: string, payload: any): void {
   if (typeof window === 'undefined') return;
-  fetch('/api/crm/sync', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, payload }),
-  }).catch(() => {});
+  getCrmAuthHeaders().then((headers) => {
+    fetch('/api/crm/sync', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ action, payload }),
+    }).catch(() => {});
+  });
 }
 
 export async function syncCrmFromSupabase(): Promise<CrmCloudStatus> {
   if (typeof window === 'undefined') return cloudStatusState;
   try {
-    const res = await fetch('/api/crm/sync');
+    const headers = await getCrmAuthHeaders();
+    const res = await fetch('/api/crm/sync', { headers });
     if (!res.ok) return cloudStatusState;
     const json = await res.json();
     if (!json?.success || !json?.data) return cloudStatusState;
