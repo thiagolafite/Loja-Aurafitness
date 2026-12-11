@@ -183,6 +183,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (issuerId) {
         paymentPayload.issuer_id = issuerId;
       }
+    } else if (paymentMethod === 'debit_card') {
+      paymentPayload.token = token;
+      paymentPayload.installments = 1;
+      paymentPayload.payment_method_id = paymentMethodId || 'debmaster';
+      if (issuerId) {
+        paymentPayload.issuer_id = issuerId;
+      }
     } else if (paymentMethod === 'boleto') {
       paymentPayload.payment_method_id = 'bolbradesco';
     }

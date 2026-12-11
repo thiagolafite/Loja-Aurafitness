@@ -197,11 +197,19 @@ export const CheckoutPage: React.FC = () => {
 
       if (paymentMethod === 'credit_card' || paymentMethod === 'debit_card') {
         const cleanCard = cardNumber.replace(/\D/g, '');
-        if (cleanCard.startsWith('4')) cardPaymentMethodId = 'visa';
-        else if (cleanCard.startsWith('5') || cleanCard.startsWith('2')) cardPaymentMethodId = 'master';
-        else if (cleanCard.startsWith('34') || cleanCard.startsWith('37')) cardPaymentMethodId = 'amex';
-        else if (cleanCard.startsWith('6062') || cleanCard.startsWith('50')) cardPaymentMethodId = 'elo';
-        else if (cleanCard.startsWith('38') || cleanCard.startsWith('60')) cardPaymentMethodId = 'hipercard';
+        let baseBrand = 'master';
+        if (cleanCard.startsWith('4')) baseBrand = 'visa';
+        else if (cleanCard.startsWith('5') || cleanCard.startsWith('2')) baseBrand = 'master';
+        else if (cleanCard.startsWith('34') || cleanCard.startsWith('37')) baseBrand = 'amex';
+        else if (cleanCard.startsWith('6062') || cleanCard.startsWith('50')) baseBrand = 'elo';
+        else if (cleanCard.startsWith('38') || cleanCard.startsWith('60')) baseBrand = 'hipercard';
+
+        if (paymentMethod === 'debit_card') {
+          cardPaymentMethodId =
+            baseBrand === 'visa' ? 'debvisa' : baseBrand === 'elo' ? 'debelo' : 'debmaster';
+        } else {
+          cardPaymentMethodId = baseBrand;
+        }
 
         const parts = cardExpiry.split('/');
         const expMonth = parseInt(parts[0], 10) || 12;
@@ -902,8 +910,8 @@ export const CheckoutPage: React.FC = () => {
                   </div>
                 )}
 
-                {/* Credit Card Details */}
-                {paymentMethod === 'credit_card' && (
+                {/* Credit & Debit Card Details */}
+                {(paymentMethod === 'credit_card' || paymentMethod === 'debit_card') && (
                   <div className="space-y-3 p-4 border border-border rounded-xl bg-background text-xs">
                     {user?.savedPaymentMethods && user.savedPaymentMethods.length > 0 && (
                       <div className="mb-4 pb-3 border-b border-border space-y-2">
@@ -983,46 +991,47 @@ export const CheckoutPage: React.FC = () => {
                         />
                       </div>
 
-                      <div>
-                        <label className="block font-semibold text-foreground mb-1">Parcelamento</label>
-                        <select
-                          value={cardInstallments}
-                          onChange={(e) => setCardInstallments(e.target.value)}
-                          className="w-full bg-card border border-border rounded-xl px-2 py-2 font-semibold focus:ring-2 focus:ring-primary outline-none"
-                        >
-                          <option value="1">1x de {formatCurrency(finalTotal)} (s/ juros)</option>
-                          <option value="2">2x de {formatCurrency(finalTotal / 2)} (s/ juros)</option>
-                          <option value="3">3x de {formatCurrency(finalTotal / 3)} (s/ juros)</option>
-                          <option value="6">6x de {formatCurrency(finalTotal / 6)} (s/ juros)</option>
-                          <option value="10">10x de {formatCurrency(finalTotal / 10)} (s/ juros)</option>
-                          <option value="12">12x de {formatCurrency(finalTotal / 12)} (s/ juros)</option>
-                        </select>
-                      </div>
+                      {paymentMethod === 'credit_card' ? (
+                        <div>
+                          <label className="block font-semibold text-foreground mb-1">Parcelamento</label>
+                          <select
+                            value={cardInstallments}
+                            onChange={(e) => setCardInstallments(e.target.value)}
+                            className="w-full bg-card border border-border rounded-xl px-2 py-2 font-semibold focus:ring-2 focus:ring-primary outline-none"
+                          >
+                            <option value="1">1x de {formatCurrency(finalTotal)} (s/ juros)</option>
+                            <option value="2">2x de {formatCurrency(finalTotal / 2)} (s/ juros)</option>
+                            <option value="3">3x de {formatCurrency(finalTotal / 3)} (s/ juros)</option>
+                            <option value="6">6x de {formatCurrency(finalTotal / 6)} (s/ juros)</option>
+                            <option value="10">10x de {formatCurrency(finalTotal / 10)} (s/ juros)</option>
+                            <option value="12">12x de {formatCurrency(finalTotal / 12)} (s/ juros)</option>
+                          </select>
+                        </div>
+                      ) : (
+                        <div className="flex items-end">
+                          <div className="w-full bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 rounded-xl px-3 py-2 text-[11px] font-semibold text-sky-800 dark:text-sky-300">
+                            À vista no Débito
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  </div>
-                )}
 
-                {/* Debit Card Details */}
-                {paymentMethod === 'debit_card' && (
-                  <div className="space-y-3 p-4 border border-border rounded-xl bg-background text-xs">
-                    <div>
-                      <label className="block font-semibold text-foreground mb-1">Selecione seu Banco para Débito Online:</label>
-                      <select
-                        value={debitBank}
-                        onChange={(e) => setDebitBank(e.target.value)}
-                        className="w-full bg-card border border-border rounded-xl px-3 py-2.5 font-semibold focus:ring-2 focus:ring-primary outline-none"
-                      >
-                        <option value="itau">Banco Itaú Unibanco (Débito Direto / Itaú Shop)</option>
-                        <option value="bradesco">Banco Bradesco (Débito Online / Bradesco Net)</option>
-                        <option value="bb">Banco do Brasil (Débito em Conta)</option>
-                        <option value="nubank">Nubank (Débito NuPay)</option>
-                        <option value="inter">Banco Inter</option>
-                        <option value="caixa">Caixa Econômica / Cartão Virtual Débito Elo</option>
-                        <option value="santander">Banco Santander</option>
-                      </select>
-                    </div>
-                    <div className="p-3 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 rounded-xl text-sky-800 dark:text-sky-300">
-                      O pagamento por débito é aprovado instantaneamente pelo seu aplicativo bancário!
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[10px] text-muted-foreground">
+                      <span>Bandeiras aceitas: Visa, Mastercard, Elo, Hipercard, Amex</span>
+                      {cardNumber.replace(/\D/g, '').length >= 4 && (
+                        <span className="font-bold text-primary uppercase">
+                          Bandeira:{' '}
+                          {cardNumber.replace(/\D/g, '').startsWith('4')
+                            ? 'Visa'
+                            : cardNumber.replace(/\D/g, '').startsWith('34') || cardNumber.replace(/\D/g, '').startsWith('37')
+                            ? 'Amex'
+                            : cardNumber.replace(/\D/g, '').startsWith('6062') || cardNumber.replace(/\D/g, '').startsWith('50')
+                            ? 'Elo'
+                            : cardNumber.replace(/\D/g, '').startsWith('38') || cardNumber.replace(/\D/g, '').startsWith('60')
+                            ? 'Hipercard'
+                            : 'Mastercard'}
+                        </span>
+                      )}
                     </div>
                   </div>
                 )}
