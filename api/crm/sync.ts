@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { applyCors, getSupabaseAdmin, requireAdminOrCrmUser } from '../_auth';
+import { applyCors, getSupabaseAdmin, requireAdminOrCrmUser } from '../_auth.js';
 
 const supabaseAdmin = getSupabaseAdmin();
 
