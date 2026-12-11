@@ -1,23 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { createClient } from '@supabase/supabase-js';
+import { applyCors, getSupabaseAdmin, requireAdminOrCrmUser } from '../_auth';
 
-const supabaseUrl =
-  process.env.VITE_SUPABASE_URL ||
-  process.env.SUPABASE_URL ||
-  'https://sgvpicgvgknfscovslad.supabase.co';
-
-const supabaseServiceKey =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  process.env.SUPABASE_SECRET_KEY ||
-  process.env.VITE_SUPABASE_ANON_KEY ||
-  '';
-
-const supabaseAdmin =
-  supabaseUrl && supabaseServiceKey
-    ? createClient(supabaseUrl, supabaseServiceKey, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      })
-    : null;
+const supabaseAdmin = getSupabaseAdmin();
 
 function isMissingTableError(err: any): boolean {
   const msg = String(err?.message || err?.code || '');
@@ -39,9 +23,7 @@ async function safeSelect(table: string, queryBuilder: (q: any) => any) {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  applyCors(req, res, 'GET, POST, OPTIONS');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -50,6 +32,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!supabaseAdmin) {
     return res.status(500).json({ error: 'Supabase não configurado no servidor.' });
   }
+
+  const crmUser = await requireAdminOrCrmUser(req, res, supabaseAdmin, true);
+  if (!crmUser) return;
 
   try {
     // =========================================================================
@@ -345,7 +330,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         whatsapp_instance_id: payload.whatsappInstanceId || null,
         email_provider: payload.emailProvider || 'resend',
         resend_api_key: payload.resendApiKey || null,
-        sender_email: payload.senderEmail || 'Aura Fitness <relacionamento@aurafitness.com.br>',
+        sender_email: payload.senderEmail || 'Aura Fitness <relacionamento@adoroaura.com.br>',
         updated_at: new Date().toISOString(),
       });
       return res.status(200).json({ success: true });

@@ -28,6 +28,11 @@ export const CrmStandaloneLayout: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const { isAdmin, user: storeUser } = useAuth();
 
+  const isCrmSubdomain =
+    typeof window !== 'undefined' &&
+    window.location.hostname.toLowerCase().startsWith('crm.');
+  const storeBaseUrl = import.meta.env.VITE_APP_URL || 'https://adoroaura.com.br';
+
   const [crmUser, setCrmUser] = useState<CrmUser | null>(() => getStandaloneCrmSession());
   const [email, setEmail] = useState('admin@aurafitness.com.br');
   const [password, setPassword] = useState('');
@@ -187,21 +192,42 @@ export const CrmStandaloneLayout: React.FC = () => {
             </button>
           )}
 
-          <Link
-            to="/admin/crm"
-            className="px-3 py-1.5 rounded-xl bg-muted hover:bg-muted/80 text-foreground text-xs font-semibold hidden md:flex items-center gap-1.5"
-          >
-            <LayoutDashboard className="w-3.5 h-3.5 text-primary" />
-            <span>Painel Admin</span>
-          </Link>
+          {isCrmSubdomain ? (
+            <>
+              <a
+                href={`${storeBaseUrl}/admin/crm`}
+                className="px-3 py-1.5 rounded-xl bg-muted hover:bg-muted/80 text-foreground text-xs font-semibold hidden md:flex items-center gap-1.5"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5 text-primary" />
+                <span>Painel Admin</span>
+              </a>
+              <a
+                href={storeBaseUrl}
+                className="px-3 py-1.5 rounded-xl bg-muted hover:bg-muted/80 text-foreground text-xs font-semibold hidden sm:flex items-center gap-1.5"
+              >
+                <Store className="w-3.5 h-3.5 text-primary" />
+                <span>Ver Loja</span>
+              </a>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/admin/crm"
+                className="px-3 py-1.5 rounded-xl bg-muted hover:bg-muted/80 text-foreground text-xs font-semibold hidden md:flex items-center gap-1.5"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5 text-primary" />
+                <span>Painel Admin</span>
+              </Link>
 
-          <Link
-            to="/"
-            className="px-3 py-1.5 rounded-xl bg-muted hover:bg-muted/80 text-foreground text-xs font-semibold hidden sm:flex items-center gap-1.5"
-          >
-            <Store className="w-3.5 h-3.5 text-primary" />
-            <span>Ver Loja</span>
-          </Link>
+              <Link
+                to="/"
+                className="px-3 py-1.5 rounded-xl bg-muted hover:bg-muted/80 text-foreground text-xs font-semibold hidden sm:flex items-center gap-1.5"
+              >
+                <Store className="w-3.5 h-3.5 text-primary" />
+                <span>Ver Loja</span>
+              </Link>
+            </>
+          )}
 
           <button
             onClick={toggleTheme}

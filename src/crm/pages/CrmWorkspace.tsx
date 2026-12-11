@@ -1411,10 +1411,10 @@ export const CrmWorkspace: React.FC<CrmWorkspaceProps> = ({
 
               <div className="p-3.5 rounded-2xl bg-muted/50 border border-border space-y-2">
                 <span className="text-[11px] font-bold text-muted-foreground block">
-                  Link Externo Direto do CRM:
+                  Link Externo Direto no Domínio Próprio:
                 </span>
                 <div className="flex items-center justify-between gap-2 bg-background p-2.5 rounded-xl border border-border font-mono text-xs">
-                  <span className="truncate">{standaloneUrl}</span>
+                  <span className="truncate">https://adoroaura.com.br/crm</span>
                   <a
                     href="/crm"
                     target="_blank"
@@ -1424,9 +1424,22 @@ export const CrmWorkspace: React.FC<CrmWorkspaceProps> = ({
                     Abrir
                   </a>
                 </div>
+                <span className="text-[11px] font-bold text-muted-foreground block pt-1">
+                  Subdomínio Dedicado (configurar na Vercel + DNS):
+                </span>
+                <div className="flex items-center justify-between gap-2 bg-background p-2.5 rounded-xl border border-border font-mono text-xs">
+                  <span className="truncate">https://crm.adoroaura.com.br</span>
+                  <a
+                    href="https://crm.adoroaura.com.br"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1 rounded-lg bg-muted text-foreground font-sans font-bold text-[11px] shrink-0"
+                  >
+                    Abrir
+                  </a>
+                </div>
                 <p className="text-[11px] text-muted-foreground">
-                  Também responde automaticamente caso você aponte um subdomínio{' '}
-                  <code className="text-primary font-bold">crm.seudominio.com.br</code> na Vercel. No celular, basta clicar em "Adicionar à Tela de Início" para usar como App.
+                  O código já reconhece automaticamente <code className="text-primary font-bold">crm.adoroaura.com.br</code>. Basta adicionar esse subdomínio em <strong>Vercel → Domains</strong> e criar o CNAME <code className="font-mono">crm</code> no DNS.
                 </p>
               </div>
 

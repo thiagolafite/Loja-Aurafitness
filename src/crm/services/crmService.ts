@@ -357,7 +357,7 @@ export const defaultCrmSettings: CrmSettingsConfig = {
   whatsappInstanceId: '',
   emailProvider: 'resend',
   resendApiKey: '',
-  senderEmail: 'Aura Fitness <relacionamento@aurafitness.com.br>',
+  senderEmail: 'Aura Fitness <relacionamento@adoroaura.com.br>',
 };
 
 export const defaultCrmAutomations: CrmAutomationRule[] = [
@@ -533,10 +533,9 @@ export const defaultCrmAutomations: CrmAutomationRule[] = [
   },
 ];
 
-// Garante dados iniciais ricos caso a loja ainda esteja sem clientes cadastrados localmente
+// Seed desativado para ambiente de produção (apenas dados reais)
 function ensureInitialCrmSeedData(): void {
-  const existingCustomers = getCustomers();
-  if (existingCustomers.length > 0) return;
+  return;
 
   const now = new Date();
   const daysAgo = (d: number) => new Date(now.getTime() - d * 86400000).toISOString();
@@ -1502,7 +1501,14 @@ export function renderCrmTemplate(
     customer.activeCart?.items?.[0]?.productName ||
     customer.favoriteProducts?.[0]?.name ||
     'seu look Aura Fitness';
-  const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://aurafitness.com.br';
+  const configuredStoreUrl = import.meta.env.VITE_APP_URL || 'https://adoroaura.com.br';
+  const isCrmSubdomain =
+    typeof window !== 'undefined' &&
+    window.location.hostname.toLowerCase().startsWith('crm.');
+  const originUrl =
+    typeof window !== 'undefined' && !isCrmSubdomain
+      ? window.location.origin
+      : configuredStoreUrl;
 
   return template
     .replace(/\{\{nome\}\}/gi, customer.name)
