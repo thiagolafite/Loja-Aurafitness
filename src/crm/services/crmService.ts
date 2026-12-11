@@ -390,9 +390,9 @@ export const defaultCrmAutomations: CrmAutomationRule[] = [
     autoCouponPrefix: 'BEMVINDA10',
     autoCouponDiscount: 10,
     isActive: true,
-    totalTriggered: 18,
-    totalConverted: 7,
-    revenueGenerated: 1890.5,
+    totalTriggered: 0,
+    totalConverted: 0,
+    revenueGenerated: 0,
     updatedAt: new Date().toISOString(),
   },
   {
@@ -406,9 +406,9 @@ export const defaultCrmAutomations: CrmAutomationRule[] = [
     template:
       'Oi {{primeiro_nome}}! Vi que você separou *{{produto_principal}}* no carrinho, mas não conseguiu finalizar. Posso te ajudar com dúvida de tamanho ou frete? Seu carrinho está salvo aqui: {{link_carrinho}}',
     isActive: true,
-    totalTriggered: 24,
-    totalConverted: 9,
-    revenueGenerated: 2640.0,
+    totalTriggered: 0,
+    totalConverted: 0,
+    revenueGenerated: 0,
     updatedAt: new Date().toISOString(),
   },
   {
@@ -424,9 +424,9 @@ export const defaultCrmAutomations: CrmAutomationRule[] = [
     autoCouponPrefix: 'VOLTA7',
     autoCouponDiscount: 7,
     isActive: true,
-    totalTriggered: 14,
-    totalConverted: 5,
-    revenueGenerated: 1420.0,
+    totalTriggered: 0,
+    totalConverted: 0,
+    revenueGenerated: 0,
     updatedAt: new Date().toISOString(),
   },
   {
@@ -440,9 +440,9 @@ export const defaultCrmAutomations: CrmAutomationRule[] = [
     template:
       'Oi {{primeiro_nome}}! Seu pedido *#{{numero_pedido}}* (R$ {{valor_pedido}}) já está separado aqui na Aura Fitness aguardando a confirmação do pagamento. Precisa que eu reenvie o código PIX Copia e Cola ou prefere pagar no cartão?',
     isActive: true,
-    totalTriggered: 19,
-    totalConverted: 11,
-    revenueGenerated: 3180.9,
+    totalTriggered: 0,
+    totalConverted: 0,
+    revenueGenerated: 0,
     updatedAt: new Date().toISOString(),
   },
   {
@@ -456,8 +456,8 @@ export const defaultCrmAutomations: CrmAutomationRule[] = [
     template:
       'Uhul, {{primeiro_nome}}! Seu pedido *#{{numero_pedido}}* acabou de ser despachado! 🚚✨ Código de rastreio: *{{codigo_rastreio}}*. Mal podemos esperar para ver você treinando de Aura!',
     isActive: true,
-    totalTriggered: 32,
-    totalConverted: 32,
+    totalTriggered: 0,
+    totalConverted: 0,
     revenueGenerated: 0,
     updatedAt: new Date().toISOString(),
   },
@@ -472,9 +472,9 @@ export const defaultCrmAutomations: CrmAutomationRule[] = [
     template:
       'Oi {{primeiro_nome}}! Já faz alguns dias que seu pedido *#{{numero_pedido}}* chegou. O que achou da modelagem e zero transparência do tecido? Sua avaliação vale um mimo na próxima compra!',
     isActive: true,
-    totalTriggered: 15,
-    totalConverted: 6,
-    revenueGenerated: 980.0,
+    totalTriggered: 0,
+    totalConverted: 0,
+    revenueGenerated: 0,
     updatedAt: new Date().toISOString(),
   },
   {
@@ -490,9 +490,9 @@ export const defaultCrmAutomations: CrmAutomationRule[] = [
     autoCouponPrefix: 'NIVER15',
     autoCouponDiscount: 15,
     isActive: true,
-    totalTriggered: 8,
-    totalConverted: 5,
-    revenueGenerated: 1540.0,
+    totalTriggered: 0,
+    totalConverted: 0,
+    revenueGenerated: 0,
     updatedAt: new Date().toISOString(),
   },
   {
@@ -506,9 +506,9 @@ export const defaultCrmAutomations: CrmAutomationRule[] = [
     template:
       'Oi {{primeiro_nome}}! Faz {{dias_sem_comprar}} dias da sua última compra e acabaram de chegar conjuntos novos no tamanho *{{tamanho_preferido}}* que são a sua cara! Quer que eu te mande as fotos aqui no WhatsApp?',
     isActive: true,
-    totalTriggered: 12,
-    totalConverted: 4,
-    revenueGenerated: 1190.0,
+    totalTriggered: 0,
+    totalConverted: 0,
+    revenueGenerated: 0,
     updatedAt: new Date().toISOString(),
   },
   {
@@ -524,9 +524,9 @@ export const defaultCrmAutomations: CrmAutomationRule[] = [
     autoCouponPrefix: 'SAUDADE12',
     autoCouponDiscount: 12,
     isActive: true,
-    totalTriggered: 11,
-    totalConverted: 3,
-    revenueGenerated: 840.0,
+    totalTriggered: 0,
+    totalConverted: 0,
+    revenueGenerated: 0,
     updatedAt: new Date().toISOString(),
   },
   {
@@ -542,237 +542,48 @@ export const defaultCrmAutomations: CrmAutomationRule[] = [
     autoCouponPrefix: 'VOLTAAURA15',
     autoCouponDiscount: 15,
     isActive: true,
-    totalTriggered: 9,
-    totalConverted: 2,
-    revenueGenerated: 560.0,
+    totalTriggered: 0,
+    totalConverted: 0,
+    revenueGenerated: 0,
     updatedAt: new Date().toISOString(),
   },
 ];
 
-// Seed desativado para ambiente de produção (apenas dados reais)
+let legacySeedPurged = false;
+
+// Remove quaisquer registros fictícios antigos (cust-seed-* / cart-seed-*) do cache local
 function ensureInitialCrmSeedData(): void {
-  return;
+  if (legacySeedPurged || typeof window === 'undefined') return;
+  legacySeedPurged = true;
 
-  const now = new Date();
-  const daysAgo = (d: number) => new Date(now.getTime() - d * 86400000).toISOString();
-  // Aniversário daqui a 2 dias (para demonstrar aniversariante da semana)
-  const bdaySoon = new Date(now.getTime() + 2 * 86400000);
-  const bdaySoonStr = `1996-${String(bdaySoon.getMonth() + 1).padStart(2, '0')}-${String(bdaySoon.getDate()).padStart(2, '0')}`;
-  // Aniversário hoje
-  const bdayTodayStr = `1994-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  // Aniversário este mês
-  const bdayMonthStr = `1998-${String(now.getMonth() + 1).padStart(2, '0')}-28`;
+  try {
+    const rawCustomers = localStorage.getItem('aura_customers_v1');
+    if (rawCustomers) {
+      const parsed = JSON.parse(rawCustomers);
+      if (Array.isArray(parsed)) {
+        const cleaned = parsed.filter(
+          (c: any) => !String(c?.id || '').startsWith('cust-seed-')
+        );
+        if (cleaned.length !== parsed.length) {
+          localStorage.setItem('aura_customers_v1', JSON.stringify(cleaned));
+        }
+      }
+    }
 
-  const seedProfiles: Partial<CustomerProfile>[] = [
-    {
-      id: 'cust-seed-1',
-      name: 'Camila Rodrigues',
-      email: 'camila.r@gmail.com',
-      cpf: '382.914.528-10',
-      phone: '(11) 99812-4410',
-      birthDate: bdaySoonStr,
-      addresses: [
-        {
-          recipientName: 'Camila Rodrigues',
-          cep: '01414-001',
-          street: 'Rua Haddock Lobo',
-          number: '1240',
-          complement: 'Apto 82',
-          neighborhood: 'Jardins',
-          city: 'São Paulo',
-          state: 'SP',
-          isDefault: true,
-        },
-      ],
-      totalOrders: 4,
-      totalSpent: 1289.6,
-      averageTicket: 322.4,
-      lastOrderDate: daysAgo(12),
-      firstOrderDate: daysAgo(140),
-      lastAccess: daysAgo(1),
-      createdAt: daysAgo(150),
-      preferredSizes: ['M'],
-      preferredColors: ['Preto', 'Verde Oliva'],
-      tags: ['VIP', 'Influencer Fitness', 'Zero Transparência'],
-      origin: 'instagram',
-      optinWhatsapp: true,
-      optinEmail: true,
-    },
-    {
-      id: 'cust-seed-2',
-      name: 'Mariana Duarte',
-      email: 'mariana.duarte@hotmail.com',
-      cpf: '415.209.888-42',
-      phone: '(11) 98741-2290',
-      birthDate: bdayTodayStr,
-      addresses: [
-        {
-          recipientName: 'Mariana Duarte',
-          cep: '04538-132',
-          street: 'Av. Brigadeiro Faria Lima',
-          number: '3477',
-          neighborhood: 'Itaim Bibi',
-          city: 'São Paulo',
-          state: 'SP',
-          isDefault: true,
-        },
-      ],
-      totalOrders: 1,
-      totalSpent: 289.9,
-      averageTicket: 289.9,
-      lastOrderDate: daysAgo(34),
-      firstOrderDate: daysAgo(34),
-      lastAccess: daysAgo(0),
-      createdAt: daysAgo(40),
-      preferredSizes: ['P'],
-      preferredColors: ['Preto'],
-      tags: ['Aniversariante', 'Crossfit'],
-      origin: 'site',
-      optinWhatsapp: true,
-      optinEmail: true,
-      needsManualAttention: true,
-    },
-    {
-      id: 'cust-seed-3',
-      name: 'Fernanda Vasconcelos',
-      email: 'fe.vasconcelos@gmail.com',
-      cpf: '291.844.118-05',
-      phone: '(21) 99652-1180',
-      birthDate: '1993-05-14',
-      addresses: [
-        {
-          recipientName: 'Fernanda Vasconcelos',
-          cep: '22410-003',
-          street: 'Rua Visconde de Pirajá',
-          number: '412',
-          neighborhood: 'Ipanema',
-          city: 'Rio de Janeiro',
-          state: 'RJ',
-          isDefault: true,
-        },
-      ],
-      totalOrders: 2,
-      totalSpent: 540.0,
-      averageTicket: 270.0,
-      lastOrderDate: daysAgo(78),
-      firstOrderDate: daysAgo(160),
-      lastAccess: daysAgo(15),
-      createdAt: daysAgo(165),
-      preferredSizes: ['M', 'G'],
-      preferredColors: ['Marrom Café', 'Preto'],
-      tags: ['Ama Conjuntos', 'Em Risco'],
-      origin: 'instagram',
-      optinWhatsapp: true,
-      optinEmail: true,
-    },
-    {
-      id: 'cust-seed-4',
-      name: 'Juliana Paiva Mendes',
-      email: 'jupaiva.fit@gmail.com',
-      cpf: '311.490.228-99',
-      phone: '(31) 99104-8832',
-      birthDate: bdayMonthStr,
-      addresses: [
-        {
-          recipientName: 'Juliana Paiva Mendes',
-          cep: '30140-071',
-          street: 'Rua Paraíba',
-          number: '980',
-          neighborhood: 'Savassi',
-          city: 'Belo Horizonte',
-          state: 'MG',
-          isDefault: true,
-        },
-      ],
-      totalOrders: 1,
-      totalSpent: 319.9,
-      averageTicket: 319.9,
-      lastOrderDate: daysAgo(135),
-      firstOrderDate: daysAgo(135),
-      lastAccess: daysAgo(90),
-      createdAt: daysAgo(140),
-      preferredSizes: ['G'],
-      preferredColors: ['Verde Oliva'],
-      tags: ['Inativa', 'Reativar'],
-      origin: 'google',
-      optinWhatsapp: true,
-      optinEmail: true,
-    },
-    {
-      id: 'cust-seed-5',
-      name: 'Beatriz Alencar',
-      email: 'bia.alencar@icloud.com',
-      cpf: '449.102.778-30',
-      phone: '(11) 99402-7715',
-      birthDate: '1999-08-21',
-      addresses: [
-        {
-          recipientName: 'Beatriz Alencar',
-          cep: '05425-070',
-          street: 'Rua Ferreira de Araújo',
-          number: '320',
-          neighborhood: 'Pinheiros',
-          city: 'São Paulo',
-          state: 'SP',
-          isDefault: true,
-        },
-      ],
-      totalOrders: 0,
-      totalSpent: 0,
-      averageTicket: 0,
-      lastAccess: daysAgo(0),
-      createdAt: daysAgo(2),
-      preferredSizes: ['P'],
-      preferredColors: ['Preto'],
-      tags: ['Lead Novo', 'Carrinho Abandonado'],
-      origin: 'instagram',
-      optinWhatsapp: true,
-      optinEmail: true,
-    },
-  ];
-
-  seedProfiles.forEach((p) => saveCustomerProfile(p));
-
-  // Criar carrinho abandonado para Beatriz Alencar se ainda não houver
-  const existingCarts = readStorage<CrmCartRecord[]>(CRM_KEYS.CARTS, []);
-  if (existingCarts.length === 0) {
-    const abandonedAt = new Date(now.getTime() - 3.5 * 3600000).toISOString();
-    const seedCart: CrmCartRecord = {
-      id: 'cart-seed-1',
-      sessionId: 'sess-bia-1',
-      customerName: 'Beatriz Alencar',
-      customerEmail: 'bia.alencar@icloud.com',
-      customerPhone: '(11) 99402-7715',
-      items: [
-        {
-          productId: 'prod-2',
-          productName: 'Macaquinho Bless Black',
-          productImage: '/images/macaco-bless.png',
-          sku: 'AUR-MAC-BLS',
-          size: 'P',
-          colorName: 'Preto',
-          price: 239.9,
-          quantity: 1,
-        },
-        {
-          productId: 'prod-5',
-          productName: 'Top Cross Back Olive',
-          productImage: '/images/look-3214.png',
-          sku: 'AUR-TOP-OLV',
-          size: 'P',
-          colorName: 'Verde Oliva',
-          price: 119.9,
-          quantity: 1,
-        },
-      ],
-      subtotal: 359.8,
-      total: 359.8,
-      checkoutStep: 2,
-      status: 'abandoned',
-      updatedAt: abandonedAt,
-      createdAt: abandonedAt,
-    };
-    writeStorage(CRM_KEYS.CARTS, [seedCart]);
+    const rawCarts = localStorage.getItem(CRM_KEYS.CARTS);
+    if (rawCarts) {
+      const parsed = JSON.parse(rawCarts);
+      if (Array.isArray(parsed)) {
+        const cleaned = parsed.filter(
+          (c: any) => !String(c?.id || '').startsWith('cart-seed-')
+        );
+        if (cleaned.length !== parsed.length) {
+          localStorage.setItem(CRM_KEYS.CARTS, JSON.stringify(cleaned));
+        }
+      }
+    }
+  } catch {
+    // ignore
   }
 }
 
