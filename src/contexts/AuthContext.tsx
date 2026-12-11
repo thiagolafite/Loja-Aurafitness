@@ -93,22 +93,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
       }
 
-      // Check admin status in admin_users table or recognized admin email
-      const isRecognizedAdminEmail =
-        email &&
-        (email.toLowerCase().includes('admin') ||
-          email.toLowerCase().includes('thiago') ||
-          email.toLowerCase().includes('lafite') ||
-          email.toLowerCase().includes('aurafitness') ||
-          email.toLowerCase() === 'brendaraissasousasilva@jim.com');
-
+      // Check admin status strictly in admin_users table
       const { data: adminData } = await supabase
         .from('admin_users')
         .select('id')
         .eq('id', userId)
         .maybeSingle();
 
-      const userIsAdmin = Boolean(adminData) || Boolean(isRecognizedAdminEmail);
+      const userIsAdmin = Boolean(adminData);
       setIsAdmin(userIsAdmin);
       if (userIsAdmin) {
         localStorage.setItem('aura_admin_authenticated', 'true');
