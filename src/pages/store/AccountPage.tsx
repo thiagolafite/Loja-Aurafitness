@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { User, MapPin, Shield, Check, Save, CreditCard } from 'lucide-react';
+import { User, MapPin, Shield, Check, Save, CreditCard, Loader2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useViaCep } from '../../hooks/useViaCep';
 import { formatCPF, formatPhone } from '../../lib/utils';
 
 export const AccountPage: React.FC = () => {
@@ -32,6 +33,22 @@ export const AccountPage: React.FC = () => {
   const [city, setCity] = useState(defaultAddr.city);
   const [state, setState] = useState(defaultAddr.state);
   const [cep, setCep] = useState(defaultAddr.cep);
+
+  const { fetchAddressByCep, loading: cepLoading, error: cepError } = useViaCep();
+
+  const handleCepChange = async (value: string) => {
+    setCep(value);
+    const clean = value.replace(/\D/g, '');
+    if (clean.length === 8) {
+      const addr = await fetchAddressByCep(clean);
+      if (addr) {
+        setStreet(addr.street);
+        setNeighborhood(addr.neighborhood);
+        setCity(addr.city);
+        setState(addr.state);
+      }
+    }
+  };
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -158,12 +175,21 @@ export const AccountPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div>
               <label className="block font-semibold text-foreground mb-1">CEP</label>
-              <input
-                type="text"
-                value={cep}
-                onChange={(e) => setCep(e.target.value)}
-                className="w-full bg-background border border-border rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"
-              />
+              <div className="relative">
+                <input
+                  type="text"
+                  value={cep}
+                  onChange={(e) => handleCepChange(e.target.value)}
+                  onBlur={() => handleCepChange(cep)}
+                  placeholder="00000-000"
+                  maxLength={9}
+                  className="w-full bg-background border border-border rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary outline-none pr-8"
+                />
+                {cepLoading && (
+                  <Loader2 className="w-4 h-4 text-primary animate-spin absolute right-2.5 top-3" />
+                )}
+              </div>
+              {cepError && <span className="text-[11px] text-rose-500 mt-1 block">{cepError}</span>}
             </div>
 
             <div className="sm:col-span-2">
