@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -51,12 +51,55 @@ export const CheckoutPage: React.FC = () => {
   const [state, setState] = useState(user?.addresses[0]?.state || 'SP');
 
   // Shipping Method Selection
-  const [selectedShippingMethod, setSelectedShippingMethod] = useState({
-    id: 'express',
-    name: 'Sedex Express Aura',
-    deliveryDays: 2,
-    price: subtotal >= 299 ? 0 : 14.90,
+  const freeShippingThreshold = settings.shipping?.freeShippingThreshold ?? 299;
+
+  const calculateShippingForState = (uf: string) => {
+    const cleanUf = (uf || '').trim().toUpperCase();
+    const matchedRegion = settings.shipping?.regions?.find((r) =>
+      r.states.map((s) => s.toUpperCase()).includes(cleanUf)
+    );
+    const basePrice = matchedRegion ? matchedRegion.price : (settings.shipping?.defaultFlatRate ?? 19.9);
+    const baseDays = matchedRegion ? matchedRegion.deliveryDays : 5;
+    const isFree = subtotal >= freeShippingThreshold;
+    return {
+      pacPrice: isFree ? 0 : basePrice,
+      pacDays: baseDays,
+      sedexPrice: isFree ? 0 : Number((basePrice + 10).toFixed(2)),
+      sedexDays: Math.max(1, baseDays - 2),
+      regionName: matchedRegion?.regionName || (cleanUf ? `Região (${cleanUf})` : 'Entrega Padrão'),
+    };
+  };
+
+  const [selectedShippingMethod, setSelectedShippingMethod] = useState(() => {
+    const calc = calculateShippingForState(state);
+    return {
+      id: 'pac',
+      name: `Entrega Padrão (${calc.regionName})`,
+      deliveryDays: calc.pacDays,
+      price: calc.pacPrice,
+    };
   });
+
+  // Sincroniza o valor do frete automaticamente sempre que o estado (UF), CEP ou subtotal mudar
+  useEffect(() => {
+    const calc = calculateShippingForState(state);
+    setSelectedShippingMethod((prev) => {
+      if (prev.id === 'express') {
+        return {
+          id: 'express',
+          name: `Sedex Express (${calc.regionName})`,
+          deliveryDays: calc.sedexDays,
+          price: calc.sedexPrice,
+        };
+      }
+      return {
+        id: 'pac',
+        name: `Entrega Padrão (${calc.regionName})`,
+        deliveryDays: calc.pacDays,
+        price: calc.pacPrice,
+      };
+    });
+  }, [state, cep, subtotal, freeShippingThreshold]);
 
   // Payment Method Selection
   const [paymentMethod, setPaymentMethod] = useState<'pix' | 'picpay' | 'credit_card' | 'debit_card' | 'boleto'>('pix');
