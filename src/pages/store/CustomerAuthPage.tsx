@@ -113,7 +113,8 @@ export const CustomerAuthPage: React.FC = () => {
         if (adminRecord) {
           navigate('/admin');
         } else {
-          navigate('/minha-conta');
+          const redirectTo = searchParams.get('redirect') || '/';
+          navigate(redirectTo);
         }
       } else {
         const isFetchError = res.error?.toLowerCase().includes('failed to fetch');
